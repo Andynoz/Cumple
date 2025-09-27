@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mango</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      background: #111 url("https://www.transparenttextures.com/patterns/concrete-wall.png"); 
+      background-size: cover;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* capa extra de manchas */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("https://www.transparenttextures.com/patterns/random-grey-variations.png");
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* mensaje superior */
+    .top-message {
+      text-align: center;
+      font-size: 2rem;
+      padding: 15px;
+      position: sticky;
+      top: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 50;
+      transition: all 0.4s ease;
+    }
+
+    /* cuando scrollea → mensaje ocupa toda la pantalla */
+    .top-message.centered {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: none;
+      font-size: 3rem;
+      z-index: 999;
+    }
+
+    /* collage en 1 columna */
+    .container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 20px;
+      justify-items: center;
+    }
+
+    .item {
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    }
+
+    .item img, .item iframe {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    iframe {
+      aspect-ratio: 16/9;
+      border: none;
+    }
+
+    /* mensaje central */
+    .center-message {
+      text-align: center;
+      font-size: 2rem;
+      margin: 40px 0;
+    }
+
+    /* confeti */
+    .confetti {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1000;
+    }
+    .confetti span {
+      position: absolute;
+      width: 8px; height: 8px;
+      background: hsl(calc(360 * var(--hue)), 70%, 50%);
+      top: -10px;
+      left: calc(100% * var(--x));
+      animation: fall 5s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-message" id="topMessage">Feliz Cumpleaños JUANCHO!!!</div>
+
+  <div class="container">
+    <!-- Primer video -->
+    <div class="item">
+      <iframe id="video1"
+        src="https://youtu.be/l9B9PTh5ayc?si=tMXNJWZtuYsDcJy9&enablejsapi=1&autoplay=1&mute=1"
+        allow="autoplay; encrypted-media"
+        allowfullscreen></iframe>
+    </div>
+
+    <!-- Imágenes -->
+    <div class="item"><img src="caballeros.jpeg" alt=""></div>
+    <div class="item"><img src="descarga.png" alt=""></div>
+    <div class="item"><img src="guns.jpg" alt=""></div>
+    <div class="item"><img src="halo.jpg" alt=""></div>
+    <div class="item"><img src="Left4Dead2.jpg" alt=""></div>
+    <div class="item"><img src="Queen.jpeg" alt=""></div>
+    <div class="item"><img src="roblo.jpg" alt=""></div>
+    <div class="item"><img src="thewalk.jpg" alt=""></div>
+    <div class="item"><img src="3480.webp" alt=""></div>
+
+    <!-- Último video -->
+    <div class="item">
+      <iframe
+        src="https://youtu.be/5qF_qbaWt3Q?si=_dSL0fDOJnMRHTcO"
+        allow="autoplay; encrypted-media"
+        allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- confeti -->
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    // 🎵 activar sonido en primer click/scroll
+    let audioActivated = false;
+    function enableSound() {
+      if (!audioActivated) {
+        const iframe = document.getElementById("video1");
+        iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
+        iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+        audioActivated = true;
+      }
+    }
+    document.addEventListener("click", enableSound, { once: true });
+    document.addEventListener("scroll", enableSound, { once: true });
+
+    // 🎉 función para lanzar confeti
+    function lanzarConfeti(duracion = 5000, cantidad = 100) {
+      const confettiContainer = document.createElement("div");
+      confettiContainer.classList.add("confetti");
+      document.body.appendChild(confettiContainer);
+
+      for (let i = 0; i < cantidad; i++) {
+        const span = document.createElement("span");
+        span.style.setProperty("--x", Math.random());
+        span.style.setProperty("--hue", Math.random());
+        confettiContainer.appendChild(span);
+      }
+
+      setTimeout(() => confettiContainer.remove(), duracion);
+    }
+
+    // 🎉 confeti al entrar
+    document.addEventListener("DOMContentLoaded", () => {
+      lanzarConfeti(5000, 120);
+    });
+
+    // 🔽 cambia el mensaje al hacer scroll
+    const topMessage = document.getElementById("topMessage");
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 30) {
+        topMessage.classList.add("centered");
+      } else {
+        topMessage.classList.remove("centered");
+      }
+    });
+  </script>
+</body>
+</html>
